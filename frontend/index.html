@@ -36,7 +36,7 @@
     <div class="kpi"><span class="k-label">Calls today</span><b class="k-val" id="kCalls">0</b></div>
     <div class="kpi"><span class="k-label">Active bookings</span><b class="k-val" id="kBooked">0</b></div>
     <div class="kpi"><span class="k-label">Booking rate</span><b class="k-val" id="kRate">—</b></div>
-    <div class="kpi"><span class="k-label">Avg. call</span><b class="k-val" id="kAvg">—</b></div>
+    <div class="kpi"><span class="k-label">Avg. response <em class="mono">this session</em></span><b class="k-val" id="kLat">—</b></div>
     <div class="kpi wide">
       <span class="k-label">Call volume <em class="mono">by hour</em></span>
       <div class="spark" id="spark"></div>
@@ -116,6 +116,7 @@
         <div class="caller-name">Maya</div>
         <div class="caller-sub">Nexov Health reception</div>
         <div class="status mono" id="callStatus">Calling…</div>
+        <div class="lat mono" id="lat" hidden><b id="latLast">—</b><span>response</span><i id="latAvg"></i></div>
       </div>
 
       <div class="activity mono" id="activity"></div>

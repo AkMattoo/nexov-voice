@@ -310,3 +310,23 @@ def list_calls() -> list[dict]:
         r["transcript"] = json.loads(r["transcript"] or "[]")
         r["events"] = json.loads(r["events"] or "[]")
     return rows
+
+
+def snapshot(days: int = 3) -> str:
+    """Compact, speakable list of every open slot, injected into the agent's prompt.
+
+    Putting availability in the prompt lets the LLM answer "when is Dr. X free?" in a
+    single call, instead of calling a tool and then needing a second LLM round trip.
+    """
+    lines = []
+    for d in list_doctors():
+        by_day: dict[str, list[str]] = {}
+        for s in d["slots"]:
+            if not s["booked"]:
+                by_day.setdefault(s["day"], []).append(s["time"])
+        parts = [
+            f"{datetime.fromisoformat(day).strftime('%a %d %b')} ({day}): {' '.join(ts)}"
+            for day, ts in list(by_day.items())[:days]
+        ]
+        lines.append(f"{d['name']} ({d['speciality']}) | " + " ; ".join(parts or ["no open slots"]))
+    return "\n".join(lines)

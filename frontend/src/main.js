@@ -49,6 +49,24 @@ function render() {
   renderKpis();
 }
 
+// response times (end of caller speech -> first audio from Maya), measured on the server
+const lats = [];
+let callLats = [];
+function showLatency(secs) {
+  callLats.push(secs);
+  lats.push(secs);
+  const el = $("lat");
+  el.hidden = false;
+  el.className = `lat mono ${secs < 1.5 ? "good" : secs < 2.5 ? "ok" : "slow"}`;
+  $("latLast").textContent = `${secs.toFixed(2)}s`;
+  const avg = callLats.reduce((a, b) => a + b, 0) / callLats.length;
+  $("latAvg").textContent = `avg ${avg.toFixed(2)}s`;
+  el.classList.remove("tick");
+  void el.offsetWidth;
+  el.classList.add("tick");
+  renderKpis();
+}
+
 // ---------------------------------------------------------------- KPIs (Krittiya-style call analytics)
 let lastKpi = {};
 function renderKpis() {
@@ -61,7 +79,7 @@ function renderKpis() {
     kCalls: String(calls.length),
     kBooked: String(booked),
     kRate: calls.length ? `${Math.round((converted / calls.length) * 100)}%` : "—",
-    kAvg: fmt.dur(avg),
+    kLat: lats.length ? `${(lats.reduce((a, b) => a + b, 0) / lats.length).toFixed(2)}s` : "—",
   };
   for (const [id, v] of Object.entries(vals)) {
     const el = $(id);
@@ -131,6 +149,8 @@ function drawerTab(tab) {
       rescheduled: (e) => `Moved ${e.id} to ${esc(e.when)}`,
       cancelled: (e) => `Cancelled ${e.id} · ${esc(e.when)}`,
       urgent: (e) => `Flagged ${e.level} · ${esc(e.symptom)}`,
+      latency: (e) => `Response time · avg ${e.avg}s · best ${e.best}s · worst ${e.worst}s (${e.turns} turns)`,
+      failover: (e) => `LLM failover → ${esc(e.to)}`,
       failed: (e) => `${e.tool} refused · ${esc(e.reason || "")}`,
     };
     $("dBody").innerHTML = c.events.length
@@ -308,6 +328,13 @@ const TOOL_LABEL = {
 };
 
 async function onServerMessage(msg) {
+  if (msg.type === "latency") return showLatency(msg.secs);
+  if (msg.type === "latency_breakdown") return console.info("latency breakdown (TTFB s)", msg.ttfb);
+  if (msg.type === "failover") {
+    activity(`switched to ${msg.to.replace("LLMService", "")} (quota)`);
+    setTimeout(() => activity(null), 2500);
+    return;
+  }
   if (msg.type === "tool") {
     activity(TOOL_LABEL[msg.name]?.(msg.args || {}) || "working");
   }
@@ -512,6 +539,8 @@ function playBot(track) {
 // call lifecycle ------------------------------------------------------
 async function startCall() {
   tx.innerHTML = "";
+  callLats = [];
+  $("lat").hidden = true;
   botBubble = null;
   botSegs = new Map();
   userInterim = null;

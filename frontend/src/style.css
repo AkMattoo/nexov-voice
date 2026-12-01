@@ -392,3 +392,13 @@ body { background: transparent !important; position: relative; }
 .board, .side, .kpis { background: rgba(255,255,255,.45) !important; border: 1px solid rgba(255,255,255,.9); }
 /* card tilt highlight */
 .board, .side { background-image: radial-gradient(500px circle at var(--lx, -999px) var(--ly, -999px), rgba(255,255,255,.7), transparent 45%) !important; background-color: rgba(255,255,255,.45) !important; }
+
+/* live response-time readout on the phone */
+.lat { display: inline-flex; align-items: baseline; gap: 6px; margin-top: 8px; padding: 4px 10px; border-radius: 99px; font-size: 11px; background: rgba(255,255,255,.06); border: 1px solid rgba(126,166,255,.2); color: #a9b6cc; }
+.lat b { font-size: 13px; font-weight: 500; color: #eaf0fa; }
+.lat i { font-style: normal; opacity: .7; }
+.lat.good b { color: #5fe3a8; } .lat.ok b { color: #ffc76b; } .lat.slow b { color: #ff8a8a; }
+.lat.tick { animation: tick .5s var(--ease); }
+@keyframes tick { 40% { transform: scale(1.08); } }
+.tl li.latency::before { border-color: #2459e0; }
+.tl li.failover::before { border-color: var(--warn); }
